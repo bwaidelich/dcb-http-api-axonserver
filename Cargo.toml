@@ -1,0 +1,23 @@
+[package]
+name = "dcb-http-api-axonserver"
+version = "0.1.0"
+edition = "2024"
+description = "DCB HTTP API gateway for Axon Server"
+license = "MIT"
+repository = "https://github.com/bwaidelich/dcb-http-api-axonserver"
+publish = false
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive", "env"] }
+dcb-http-gateway = { git = "https://github.com/dcb-events/dcb-http-api", rev = "a273d2316baae1f8c061a3d63ee70ba4a380d868" }
+futures-util = "0.3.34"
+jiff = "1.1.1"
+prost = "0.14.6"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "time"] }
+tonic = { version = "0.14.11", features = ["tls-native-roots", "tls-aws-lc"] }
+tonic-prost = "0.14.11"
+uuid = { version = "1.30.0", features = ["v4"] }
+
+[build-dependencies]
+protox = "0.10.0"
+tonic-prost-build = "0.14.11"
