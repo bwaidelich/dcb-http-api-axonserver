@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+  conformance:
+    runs-on: ubuntu-latest
+    env:
+      DCB_HTTP_TOKEN: conformance
+      DCB_HTTP_API_TOKEN: conformance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: dcb-events/dcb-http-api
+          ref: a273d2316baae1f8c061a3d63ee70ba4a380d868
+          path: dcb-http-api
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: dcb-http-api/conformance
+      - run: docker run -d --name axonserver --network host -e AXONIQ_AXONSERVER_STANDALONE_DCB=true axoniq/axonserver:2026.2.0
+      - run: docker build -t dcb-http-api-axonserver .
+      # The gateway stops if Axon Server or its context is not there yet.
+      - run: docker run -d --name gateway --network host --restart on-failure:60 -e DCB_HTTP_TOKEN dcb-http-api-axonserver --allow-append
+      - run: curl -sS --retry 60 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8080/
+      - run: node dcb-http-api/conformance/src/cli.js --slow http://127.0.0.1:8080
+      - run: docker logs gateway && docker logs axonserver
+        if: always()
