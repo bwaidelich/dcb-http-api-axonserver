@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::Parser;
-use dcb_http_gateway::ServerOptions;
+use dcb_http_gateway::{ServerOptions, Software};
 
 use store::{AxonServer, Connection};
 
@@ -47,5 +47,6 @@ async fn main() -> ExitCode {
         ca_path: options.axonserver_ca,
         timeout: Duration::from_secs(options.axonserver_timeout.max(1)),
     };
-    dcb_http_gateway::run(options.server, AxonServer::connect(connection)).await
+    let gateway = Software { name: env!("CARGO_PKG_NAME"), version: env!("CARGO_PKG_VERSION") };
+    dcb_http_gateway::run(gateway, options.server, AxonServer::connect(connection)).await
 }

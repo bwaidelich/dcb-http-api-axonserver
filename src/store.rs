@@ -280,7 +280,15 @@ impl Sourcing {
 
 impl EventStore for AxonServer {
     const NAME: &'static str = "Axon Server";
-    const CAPABILITIES: Capabilities = Capabilities { idempotent_append: true, read_backwards: true, subscribe: true };
+    const CAPABILITIES: Capabilities = Capabilities {
+        idempotent_append: true,
+        read_backwards: true,
+        subscribe: true,
+        event_id: true,
+        metadata: true,
+        content_type: true,
+        binary_data: true,
+    };
 
     /// Axon Server does not tell over gRPC.
     async fn version(&self) -> Option<String> {
